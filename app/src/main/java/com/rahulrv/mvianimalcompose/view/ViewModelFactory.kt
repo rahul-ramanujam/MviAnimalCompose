@@ -3,20 +3,19 @@ package com.rahulrv.mvianimalcompose.view
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.rahulrv.mvianimalcompose.api.AnimalApi
-import com.rahulrv.mvianimalcompose.api.AnimalRepository
+import com.rahulrv.mvianimalcompose.api.AnimalRepositoryImpl
 
 /**
- * Created by  rahulramanujam On 1/12/25
- *
+ * Factory - kept for backward compatibility
+ * Modern code uses MainViewModel.Factory (viewModelFactory with initializer)
+ * This class now delegates to new repository impl to keep compilation
  */
 @Suppress("UNCHECKED_CAST")
-class ViewModelFactory(private val api: AnimalApi): ViewModelProvider.Factory {
-
+class ViewModelFactory(private val api: AnimalApi) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if(modelClass.isAssignableFrom(MainViewModel::class.java)){
-            return MainViewModel(AnimalRepository(api= api)) as T
+        if (modelClass.isAssignableFrom(MainViewModel::class.java)) {
+            return MainViewModel(repository = AnimalRepositoryImpl(api)) as T
         }
-
         throw IllegalArgumentException("Unknown class name")
     }
 }

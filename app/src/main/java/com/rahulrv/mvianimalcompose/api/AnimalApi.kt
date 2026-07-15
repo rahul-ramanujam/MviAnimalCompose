@@ -4,11 +4,10 @@ import com.rahulrv.mvianimalcompose.model.Animal
 import retrofit2.http.GET
 
 /**
- * Created by  rahulramanujam On 1/12/25
- *
+ * Animal API - data source for Astryx-modernized app
+ * Follows modern Android architecture: Retrofit interface is pure data layer
  */
 interface AnimalApi {
-
     @GET("animals.json")
-    suspend fun getAnimals():List<Animal>
+    suspend fun getAnimals(): List<Animal>
 }
