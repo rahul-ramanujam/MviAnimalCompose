@@ -1,6 +1,5 @@
 package com.rahulrv.mvianimalcompose.view
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -8,39 +7,28 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rahulrv.mvianimalcompose.api.AnimalRepository
 import com.rahulrv.mvianimalcompose.api.AnimalService
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/**
- * Created by  rahulramanujam On 1/12/25
- *
- */
 class MainViewModel(private val repo: AnimalRepository) : ViewModel() {
 
-    val userIntent = Channel<MainIntent>(Channel.UNLIMITED)
-    private var _state = mutableStateOf<MainState>(MainState.Idle)
-
-    val state = _state
+    private val _uiState = MutableStateFlow<MainState>(MainState.Loading)
+    val uiState: StateFlow<MainState> = _uiState.asStateFlow()
 
     init {
-        handleIntent()
+        fetchAnimals()
     }
 
-    private fun handleIntent() {
-        viewModelScope.launch{
-            userIntent.consumeAsFlow().collect { collector ->
-                when(collector) {
-                    is MainIntent.FetchAnimals -> fetchAnimals()
-                }
-            }
-        }
+    fun retry() {
+        fetchAnimals()
     }
 
     private fun fetchAnimals() {
         viewModelScope.launch {
-            state.value = MainState.Loading
-            state.value = try {
+            _uiState.value = MainState.Loading
+            _uiState.value = try {
                 MainState.Animals(repo.getAnimals())
             } catch (e: Exception) {
                 MainState.Error(e.localizedMessage)
