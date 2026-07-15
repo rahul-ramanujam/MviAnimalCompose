@@ -59,7 +59,7 @@ dependencies {
 
     implementation(libs.androidx.activity.ktx)
 
-    implementation(libs.lifecycle.extensions)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
 
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
